@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <!-- Segurança: o jogo não faz NENHUMA requisição externa (sem rastreadores, sem anúncios, sem fontes de terceiros). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; connect-src 'self'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#164194">
 <title>Amiguinhos Xalingo</title>
@@ -207,6 +207,7 @@ svg{display:block}
 }
 @media (prefers-reduced-motion:reduce){.wcard .scene .ch,#host .ch,#world .host .ch,#home h1 .bub{animation:none}}
 </style>
+<script src="../voz/voz.js"></script>
 </head>
 <body>
 
@@ -424,11 +425,16 @@ function playStep(s,t){ const bar = s>>3, e = s&7, ch = PROG[bar];
   const n = CHORD[ch][ARP[e]]; voice(n,t,'sine',.045,.005,.3); voice(n+12,t,'sine',.01,.005,.16);
   const m = MEL[bar][e]; if(m){ voice(m,t,'triangle',.06,.015,.5); voice(m+12,t,'sine',.015,.015,.35,5); }
   if(e%2===1) noise(t,.03,.012,'highpass',7000,.7,musicBus); }
-document.addEventListener('visibilitychange', () => { if(!actx) return; if(document.hidden){ actx.suspend(); try{ speechSynthesis.cancel(); }catch(e){} } else actx.resume(); });
+document.addEventListener('visibilitychange', () => { if(!actx) return; if(document.hidden){ actx.suspend(); try{ (window.XVoz && XVoz.parar(), speechSynthesis.cancel()); }catch(e){} } else actx.resume(); });
 ['pointerdown','touchend','keydown'].forEach(ev => window.addEventListener(ev, () => { audio(); startMusic(); }, { passive:true }));
+window.addEventListener('pointerdown', () => { if(window.XVoz) XVoz.preparar('amiguinhos'); }, { once:true, passive:true });
 /* narração com a voz do aparelho (sem internet) */
 let lastSay = '';
-function say(text){ lastSay = text; if(!vol.voice || vol.master===0) return; try{
+function say(text){ lastSay = text; if(!vol.voice || vol.master===0) return;
+  if(window.XVoz){ try{ speechSynthesis.cancel(); }catch(e){} XVoz.falar(text, { ctx:() => { audio(); return actx; }, vol:() => Math.min(1, vol.master*1.1), fallback:sayTTS }); return; }
+  sayTTS(text); }
+/* voz do aparelho: só se faltar o áudio gravado de alguma frase */
+function sayTTS(text){ try{
   const s = window.speechSynthesis; if(!s) return; s.cancel();
   const u = new SpeechSynthesisUtterance(text); u.lang = 'pt-BR'; u.rate = 1.0; u.pitch = 1.15; u.volume = Math.min(1, vol.master*1.1);
   const v = s.getVoices().find(v => /pt[-_]BR/i.test(v.lang)) || s.getVoices().find(v => /^pt/i.test(v.lang)); if(v) u.voice = v;
@@ -812,8 +818,8 @@ $('#endMap').onclick = () => { hide('#mEnd'); const w = P.w; P = null; openWorld
 $('#endAgain').onclick = () => { hide('#mEnd'); startLevel(P.w, P.n); };
 $('#endNext').onclick = () => { hide('#mEnd'); const w = P.w, n = P.n+1, L = LEVELS.find(l => l.n===n);
   if(L.bonus && !isUnlocked(w)){ P = null; openWorld(w); openCode(w); return; } startLevel(w, n); };
-$('#playBack').onclick = () => { sfx.click(); const w = P ? P.w : curWorld; P = null; clearItems(); try{ speechSynthesis.cancel(); }catch(e){} openWorld(w); };
-$('#worldBack').onclick = () => { sfx.click(); try{ speechSynthesis.cancel(); }catch(e){} renderHome(); screen('#home'); };
+$('#playBack').onclick = () => { sfx.click(); const w = P ? P.w : curWorld; P = null; clearItems(); try{ (window.XVoz && XVoz.parar(), speechSynthesis.cancel()); }catch(e){} openWorld(w); };
+$('#worldBack').onclick = () => { sfx.click(); try{ (window.XVoz && XVoz.parar(), speechSynthesis.cancel()); }catch(e){} renderHome(); screen('#home'); };
 $('#btnSay').onclick = () => { audio(); const v = vol.voice; vol.voice = true; say(lastSay || 'Vamos brincar!'); vol.voice = v; };
 
 /* =====================================================================
@@ -845,8 +851,8 @@ function paintSound(){ const off = vol.master===0;
   $('#btnMute').textContent = off ? 'Ligar o som' : 'Silenciar tudo'; }
 function saveVol(){ store.data.vol = { master:vol.master, music:vol.music, sfx:vol.sfx, voice:vol.voice }; store.save(); applyVol(); paintSound(); }
 document.querySelectorAll('[data-vol]').forEach(r => r.addEventListener('input', () => { vol[r.dataset.vol] = r.value/100; if(r.dataset.vol!=='master' && vol.master===0 && r.value>0) vol.master = .8; saveVol(); }));
-$('#swVoice').onclick = () => { vol.voice = !vol.voice; saveVol(); if(vol.voice) say('Narração ligada!'); else try{ speechSynthesis.cancel(); }catch(e){} };
-$('#btnMute').onclick = () => { if(vol.master>0){ preMute = vol.master; vol.master = 0; try{ speechSynthesis.cancel(); }catch(e){} } else vol.master = preMute || .8; saveVol(); };
+$('#swVoice').onclick = () => { vol.voice = !vol.voice; saveVol(); if(vol.voice) say('Narração ligada!'); else try{ (window.XVoz && XVoz.parar(), speechSynthesis.cancel()); }catch(e){} };
+$('#btnMute').onclick = () => { if(vol.master>0){ preMute = vol.master; vol.master = 0; try{ (window.XVoz && XVoz.parar(), speechSynthesis.cancel()); }catch(e){} } else vol.master = preMute || .8; saveVol(); };
 document.querySelectorAll('[data-snd]').forEach(b => b.onclick = () => { audio(); startMusic(); paintSound(); show('#mSound'); });
 paintSound();
 

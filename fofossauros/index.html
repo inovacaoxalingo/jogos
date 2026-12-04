@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <!-- Segurança: o jogo não faz NENHUMA requisição externa (sem rastreadores, sem anúncios, sem fontes de terceiros). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; connect-src 'self'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#164194">
 <meta name="description" content="Jogo educativo gratuito da turma dos Fofossauros Xalingo: formas, cores, contagem, sequências, memória e quebra-cabeça para crianças de 3 a 8 anos.">
@@ -380,6 +380,7 @@ img{display:block}
 }
 
 </style>
+<script src="../voz/voz.js"></script>
 </head>
 <body>
 
@@ -599,16 +600,21 @@ function playStep(s,t){ const bar = s>>3, e = s&7, ch = TH.prog[bar];
   const n = TH.chord[ch][TH.arp[e]]; voice(n,t,'sine',.045,.005,.3); voice(n+12,t,'sine',.01,.005,.16);
   const m = TH.mel[bar][e]; if(m){ voice(m,t,'triangle',.06,.015,.5); voice(m+12,t,'sine',.015,.015,.35,5); }
   if(e%2===1) noise(t,.03,.012,'highpass',7000,.7,musicBus); }
-document.addEventListener('visibilitychange', () => { if(!actx) return; if(document.hidden){ actx.suspend(); try{ speechSynthesis.cancel(); }catch(e){} } else actx.resume(); });
+document.addEventListener('visibilitychange', () => { if(!actx) return; if(document.hidden){ actx.suspend(); try{ (window.XVoz && XVoz.parar(), speechSynthesis.cancel()); }catch(e){} } else actx.resume(); });
 ['pointerdown','touchend','keydown'].forEach(ev => window.addEventListener(ev, () => { audio(); startMusic(); }, { passive:true }));
+window.addEventListener('pointerdown', () => { if(window.XVoz) XVoz.preparar('fofossauros'); }, { once:true, passive:true });
 /* narração com a voz do aparelho (sem internet) */
 let lastSay = '';
-function say(text){ lastSay = text; if(!vol.voice || vol.master===0) return; try{
+function say(text){ lastSay = text; if(!vol.voice || vol.master===0) return;
+  if(window.XVoz){ try{ speechSynthesis.cancel(); }catch(e){} XVoz.falar(text, { ctx:() => { audio(); return actx; }, vol:() => Math.min(1, vol.master*1.1), fallback:sayTTS }); return; }
+  sayTTS(text); }
+/* voz do aparelho: só se faltar o áudio gravado de alguma frase */
+function sayTTS(text){ try{
   const s = window.speechSynthesis; if(!s) return; s.cancel();
   const u = new SpeechSynthesisUtterance(text); u.lang = 'pt-BR'; u.rate = 1.0; u.pitch = 1.15; u.volume = Math.min(1, vol.master*1.1);
   const v = s.getVoices().find(v => /pt[-_]BR/i.test(v.lang)) || s.getVoices().find(v => /^pt/i.test(v.lang)); if(v) u.voice = v;
   s.speak(u); }catch(e){} }
-function hush(){ try{ speechSynthesis.cancel(); }catch(e){} }
+function hush(){ try{ (window.XVoz && XVoz.parar(), speechSynthesis.cancel()); }catch(e){} }
 function sayAgain(){ audio(); const v = vol.voice; vol.voice = true; say(lastSay || 'Vamos brincar!'); vol.voice = v; }
 const PRAISE = ['Isso!','Muito bem!','Boa!','Uau!','Certinho!','Demais!'];
 const praise = () => pick(PRAISE);
@@ -1506,7 +1512,7 @@ ENGINES.mundo = me => { const L = MUNDO[me.n]; me.total = L.rounds.length; me.ro
     balls = shuffle(list).map(color => { const el = document.createElement('button'); el.className = 'ball'; el.setAttribute('aria-label', 'Bolinha ' + FEM[color][0]); el.innerHTML = `<span class="in">${ITEM.bola(color)}</span>`;
       const b = { el, color, jx:rnd(-1, 1), jy:rnd(-1, 1), alive:true }; el.addEventListener('click', () => tap(b)); pool.appendChild(el); return b; });
     layout(); say(reqText()); }
-  const reqText = () => 'Pegue ' + reqs.map((q, i) => `${NUM_F[q.n]} ${i ? '' : q.n > 1 ? 'bolinhas ' : 'bolinha '}${FEM[q.color][q.n > 1 ? 1 : 0]}`).join(' e ') + '!';
+  const reqText = () => 'Pegue ' + reqs.map((q, i) => `${NUM_F[q.n]} ${i ? '' : q.n > 1 ? 'bolinhas ' : 'bolinha '}${FEM[q.color][q.n > 1 ? 1 : 0]}`).join('\u2063e ') + '!';   // \u2063 = parte da voz gravada
   function tap(b){ if(!alive(me) || !b.alive) return; audio(); const q = reqs.find(q => q.color === b.color), inn = b.el.querySelector('.in');
     if(me.busy){ kick(inn, 'wrong'); sfx.drop(); return; }                      /* passou do número: a bolinha volta */
     if(!q || q.got >= q.n){ if(miss(inn)) balls.forEach(x => { if(x.alive && needs(x.color)) setGlow(x.el, true); }); return; }
