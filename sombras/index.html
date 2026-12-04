@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <!-- Segurança: o jogo não faz NENHUMA requisição externa (sem rastreadores, sem anúncios, sem fontes de terceiros). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; connect-src 'self'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; connect-src 'self'; style-src 'unsafe-inline'; img-src data: 'self'; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#164194">
 <title>Sombras e Formas · Xalingo</title>
@@ -45,6 +45,14 @@ svg{display:block}
 .disc .art{position:absolute;inset:15%}
 .disc .art svg{width:100%;height:100%}
 .disc.shadow .art{filter:brightness(0) opacity(.34)}
+/* peças de verdade (foto): figura de um lado, sombra colorida no par */
+.disc.foto{background:#efe9df}
+.disc.foto img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;display:block;pointer-events:none;-webkit-user-drag:none;user-select:none}
+.disc.foto:after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(150,115,70,.16)}
+.disc.foto .pf,.disc.foto.sh .pr{opacity:0}
+.disc.foto.sh .pf{opacity:1}
+#find .opt.ok .disc.foto.sh .pr{opacity:1}
+#find .opt.ok .disc.foto.sh .pf{opacity:0;transition:opacity .5s}
 
 /* ---------- entrada ---------- */
 #home{background:linear-gradient(165deg,var(--navy-dd),var(--navy) 60%,#2257c4);color:#fff;overflow:auto}
@@ -98,7 +106,7 @@ svg{display:block}
 .pips i.on{background:var(--orange);transform:scale(1.15)}
 #board{position:absolute;left:0;right:0;top:calc(76px + env(safe-area-inset-top));bottom:calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center}
 #grid{display:grid;gap:var(--gap,14px)}
-.mc{width:var(--cs,110px);height:var(--cs,110px);perspective:700px}
+.mc{width:var(--cs,110px);height:var(--cs,110px);padding:0;border:0;perspective:700px}
 .mc .in{position:relative;width:100%;height:100%;transition:transform .45s cubic-bezier(.3,1.3,.5,1);transform-style:preserve-3d}
 .mc.open .in,.mc.done .in{transform:rotateY(180deg)}
 .mc .back,.mc .front{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -119,7 +127,7 @@ svg{display:block}
 #find .arrow{color:rgba(10,31,79,.35)}
 #find .arrow svg{width:40px;height:40px}
 #find .opts{display:flex;gap:clamp(12px,3vw,30px);flex-wrap:wrap;justify-content:center}
-#find .opt{width:var(--os,140px);height:var(--os,140px);border-radius:50%}
+#find .opt{width:var(--os,140px);height:var(--os,140px);padding:0;border:0;border-radius:50%}
 #find .opt .disc{width:100%;height:100%;transition:transform .2s}
 #find .opt:active .disc{transform:scale(.95)}
 #find .opt.wrong .disc{animation:wob .45s}
@@ -228,7 +236,7 @@ body.calm .spark{display:none}
       <button class="ghost" id="btnAdult"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9.5" r="2.2"/><path d="M15.5 14.4c.6-.3 1.3-.4 2-.4 2.5 0 4.5 2 4.5 4.5"/></svg>Pais e professores</button>
       <a class="ghost" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Mais jogos</a>
     </div>
-    <div class="foot"><img data-logo="seal" alt=""><span>Versão digital da Memória Sombras e Formas Xalingo.<br>Sem cadastro e sem anúncios.</span></div>
+    <div class="foot"><img data-logo="seal" alt=""><span>Versão digital do Jogo da Memória Sombras e Formas Big Xalingo.<br>Sem cadastro e sem anúncios.</span></div>
   </div>
 </section>
 
@@ -303,7 +311,7 @@ body.calm .spark{display:none}
       <img data-logo="color" alt="Xalingo" style="width:170px;margin:2px 0 4px">
       <h4>Ficha pedagógica</h4>
       <table class="tbl">
-        <tr><td>Idade</td><td>A partir de 3 anos. As fases crescem de 4 para 8 pares.</td></tr>
+        <tr><td>Idade</td><td>A partir de 3 anos. As fases crescem de 4 para 12 pares; o Desafio das 24 peças é igual ao brinquedo.</td></tr>
         <tr><td>BNCC</td><td><b>EI02ET05</b> e <b>EI03ET05</b>: comparar e classificar objetos e figuras pelas semelhanças e diferenças, como forma e tamanho.<br><b>EF01MA09</b>: organizar e ordenar figuras por atributos como forma.</td></tr>
         <tr><td>Estimula</td><td>Atenção, concentração, memória visual, percepção de forma (figura e silhueta) e vocabulário, com o nome de cada figura falado em voz alta.</td></tr>
         <tr><td>Modos</td><td><b>Ache a sombra</b>: a criança vê a figura e escolhe a sombra certa entre 3 ou 4 opções.<br><b>Memória</b>: vira os discos e junta cada figura com a sua sombra, como no brinquedo.</td></tr>
@@ -312,7 +320,7 @@ body.calm .spark{display:none}
       <h4>Compartilhar</h4>
       <div class="links"><a class="lk wa" id="shWa" target="_blank" rel="noopener noreferrer">Enviar pelo WhatsApp</a><a class="lk gc" id="shGc" target="_blank" rel="noopener noreferrer">Compartilhar no Google Classroom</a></div>
       <h4>O brinquedo</h4>
-      <p>A fase Jardim do Sol usa as figuras da <b>Memória Sombras e Formas</b> da Xalingo: discos de madeira de 8 cm com a figura de um lado e a sombra no par. Todas as fases são livres.</p>
+      <p>As fases Dia de Passeio e Desafio das 24 peças usam as mesmas peças do <b>Jogo da Memória Sombras e Formas Big</b> (ref. 2106.5), da linha Desenvolvimento Xalingo: 24 peças grandes de madeira reflorestada (Ø 7,5 cm), com a figura de um lado e a sombra colorida no par. A fase Jardim do Sol usa as figuras da Memória Sombras e Formas II (ref. 1765.4). Todas as fases são livres.</p>
       <h4>Privacidade</h4>
       <p>Este jogo <b>não coleta dados pessoais</b>: não tem cadastro, anúncios, chat nem rastreamento. A hospedagem registra apenas dados técnicos de acesso, por segurança. As estrelas e as preferências ficam salvas só neste aparelho.</p>
       <div class="btnrow"><button class="btn light" id="btnWipe">Apagar dados deste aparelho</button></div>
@@ -486,9 +494,18 @@ const FIG = {
   pera:{ nome:'Pera', svg:S(`<path d="M50 20 Q62 20 62 38 Q62 46 70 54 Q84 70 74 84 Q64 94 50 92 Q36 94 26 84 Q16 70 30 54 Q38 46 38 38 Q38 20 50 20Z" fill="#B8D84A"/><path d="M50 22 Q50 12 56 6" stroke="#7B4A2A" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M54 14 Q66 4 74 12 Q66 20 54 14Z" fill="#5CBB47"/><ellipse cx="36" cy="66" rx="5" ry="9" fill="#fff" opacity=".35"/>`) },
   cenoura:{ nome:'Cenoura', svg:S(`<path d="M30 30 Q46 24 60 34 L44 94 Q40 98 38 94Z" fill="#FF9A2E"/><path d="M36 46 L44 46 M38 60 L46 60 M40 74 L46 74" stroke="#E07316" stroke-width="3" stroke-linecap="round"/><path d="M44 30 Q38 10 30 6 M48 30 Q50 10 58 4 M52 32 Q62 16 72 14" stroke="#5CBB47" stroke-width="6" fill="none" stroke-linecap="round"/>`) }
 };
+/* ---------- Peças do Jogo da Memória Sombras e Formas Big (ref. 2106.5): foto das 24 peças de verdade ---------- */
+[['peixe','Peixe'],['morango','Morango'],['guardachuva','Guarda-chuva'],['sapo','Sapo'],['bicicleta','Bicicleta'],['planta','Planta'],
+ ['passaro','Passarinho'],['abelha','Abelha'],['banana','Banana'],['borboleta','Borboleta'],['uva','Uva'],['flor','Flor']]
+  .forEach(([k, n]) => FIG['big_'+k] = { nome:n, foto:'pecas/'+k });
+const BIG = Object.keys(FIG).filter(k => k.startsWith('big_'));
 
-/* fases: Jardim do Sol usa as figuras do produto; as outras são novas */
+
+/* fases: Dia de Passeio e o Desafio usam as peças do Jogo da Memória Sombras e Formas Big (ref. 2106.5);
+   Jardim do Sol usa as figuras da Memória Sombras e Formas II (ref. 1765.4); as outras são novas */
 const PHASES = [
+  { id:'passeio', nome:'Dia de Passeio', idade:'3+', pares:4, opts:3, rodadas:8, bonus:false, bg:'#D3EEEE', cor:'#12808A', hero:'big_borboleta', caixa:true,
+    itens:BIG, intro:'Vamos passear! Tem bicicleta, guarda-chuva, frutas e bichinhos!' },
   { id:'jardim',  nome:'Jardim do Sol', idade:'3+', pares:4, opts:3, bonus:false, bg:'#DDF3E4', cor:'#5CBB47', hero:'sol',
     itens:['sol','folha','passaro','sapo','arcoiris','regador','chuva','broto'], intro:'No Jardim do Sol, tem sol, chuva, folha e passarinho!' },
   { id:'fazenda', nome:'Fazenda', idade:'3+', pares:5, opts:3, bonus:false, bg:'#FFF1C9', cor:'#E3B500', hero:'vaca',
@@ -500,7 +517,9 @@ const PHASES = [
   { id:'bichinhos',nome:'Bichinhos do Jardim', idade:'5+', pares:8, opts:4, bonus:true, bg:'#FBE1EE', cor:'#E5409A', hero:'joaninha',
     itens:['joaninha','abelha','borboleta','caracol','formiga','minhoca','libelula','lagarta'], intro:'Olhe bem de pertinho: são os bichinhos do jardim!' },
   { id:'feira',   nome:'Feira das Frutas', idade:'5+', pares:8, opts:4, bonus:true, bg:'#FFE6CC', cor:'#FF9200', hero:'morango',
-    itens:['maca','banana','morango','uva','melancia','abacaxi','pera','cenoura'], intro:'Na feira tem fruta de todas as cores!' }
+    itens:['maca','banana','morango','uva','melancia','abacaxi','pera','cenoura'], intro:'Na feira tem fruta de todas as cores!' },
+  { id:'big24',   nome:'Desafio das 24 peças', idade:'5+', pares:12, opts:4, bonus:false, bg:'#DCE5F6', cor:'#164194', hero:'big_sapo', caixa:true,
+    itens:BIG, intro:'Agora são as 24 peças, igualzinho ao brinquedo!' }
 ];
 const unlocked = () => true; /* jogo aberto: todas as fases livres */
 const starOf = (ph, mode) => store.data.stars[ph+':'+mode] || 0;
@@ -513,19 +532,22 @@ const ICON = {
   star:on => `<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="${on?'#FFD43B':'#dfe6f2'}" stroke="${on?'#e2b200':'#cdd6e6'}" stroke-width="1" stroke-linejoin="round"/></svg>`
 };
 document.querySelectorAll('[data-snd]').forEach(b => b.innerHTML = ICON.spk);
-const disc = (key, shadow=false) => `<div class="disc${shadow?' shadow':''}"><div class="art">${FIG[key].svg}</div></div>`;
+const disc = (key, shadow=false) => { const f = FIG[key];
+  if(f.foto) return `<div class="disc foto${shadow?' sh':''}"><img class="pr" src="${f.foto}-f.webp" alt=""><img class="pf" src="${f.foto}-s.webp" alt=""></div>`;
+  return `<div class="disc${shadow?' shadow':''}"><div class="art">${f.svg}</div></div>`; };
 
 /* =====================================================================
    ENTRADA
    ===================================================================== */
 const show = s => $(s).classList.remove('hidden'), hide = s => $(s).classList.add('hidden');
-$('#heroDuo').innerHTML = disc('folha') + disc('folha', true);
+$('#heroDuo').innerHTML = disc('big_borboleta') + disc('big_borboleta', true);
+setTimeout(() => BIG.forEach(k => ['f','s'].forEach(t => { new Image().src = FIG[k].foto+'-'+t+'.webp'; })), 600);
 function renderHome(){
   const box = $('#phases'); box.innerHTML = '';
   PHASES.forEach((ph, i) => {
     const locked = ph.bonus && !unlocked(), el = document.createElement('div'); el.className = 'ph' + (locked ? ' locked' : '');
     el.innerHTML = `<div class="band" style="background:${ph.bg}"><span class="tag" style="background:${ph.cor}">Fase ${i+1}</span>${locked?`<span class="lock">${ICON.lock}</span>`:''}${disc(ph.hero)}${disc(ph.hero,true)}</div>
-      <div class="bd"><h2>${ph.nome}<small>${ph.idade} · ${ph.pares} pares</small></h2>
+      <div class="bd"><h2>${ph.nome}<small>${ph.idade} · ${ph.pares} pares${ph.caixa?' · peças do brinquedo':''}</small></h2>
       <div class="modes"><button class="mode" data-m="find"><span class="ic" style="background:${ph.cor}">${ICON.eye}</span>Ache a sombra<span class="st">${[1,2,3].map(n => ICON.star(n<=starOf(ph.id,'find'))).join('')}</span></button>
       <button class="mode" data-m="memo"><span class="ic" style="background:var(--navy)">${ICON.cards}</span>Memória<span class="st">${[1,2,3].map(n => ICON.star(n<=starOf(ph.id,'memo'))).join('')}</span></button></div></div>`;
     el.querySelectorAll('.mode').forEach(b => b.onclick = () => { sfx.click(); if(locked){ openCode(); return; } start(i, b.dataset.m); });
@@ -586,17 +608,17 @@ async function flip(b){
   audio(); sfx.flip(); b.classList.add('open');
   if(b.dataset.sh==='0') { say(FIG[b.dataset.k].nome, false); }
   if(!G.first){ G.first = b; return; }
-  const a = G.first; G.first = null; G.moves++; G.busy = true;
+  const a = G.first, me = G; G.first = null; G.moves++; G.busy = true;
   if(a.dataset.k === b.dataset.k){
-    await wait(380); a.classList.add('done'); b.classList.add('done'); sfx.good(G.done); G.done++; pips(G.total);
+    await wait(380); if(G !== me) return; a.classList.add('done'); b.classList.add('done'); sfx.good(G.done); G.done++; pips(G.total);
     const [x,y] = center(b); sparkle(x, y); nameTag(FIG[a.dataset.k].nome); say(FIG[a.dataset.k].nome + '!', false);
-    G.busy = false; if(G.done >= G.total){ await wait(900); finish(); }
-  } else { await wait(1000); a.classList.remove('open'); b.classList.remove('open'); G.busy = false; }
+    G.busy = false; if(G.done >= G.total){ await wait(900); if(G === me) finish(); }
+  } else { await wait(1000); if(G !== me) return; a.classList.remove('open'); b.classList.remove('open'); G.busy = false; }
 }
 
 /* --- Ache a sombra --- */
 function startFind(){
-  const ph = G.ph; G.queue = shuffle(ph.itens); G.total = G.queue.length; G.round = 0;
+  const ph = G.ph; G.queue = shuffle(ph.itens).slice(0, ph.rodadas || ph.itens.length); G.total = G.queue.length; G.round = 0;
   show('#find'); pips(G.total); layoutFind(); say(ph.intro + ' Qual é a sombra desta figura?'); nextFind();
 }
 function layoutFind(){
@@ -622,9 +644,9 @@ async function choose(b){
     if(G.roundErr >= 2) document.querySelectorAll('#opts .opt').forEach(o => { if(o.dataset.k===G.answer) o.classList.add('hint'); });
     return;
   }
-  G.busy = true; b.classList.remove('hint'); b.classList.add('ok'); sfx.good(G.done); G.done++; pips(G.total);
+  const me = G; G.busy = true; b.classList.remove('hint'); b.classList.add('ok'); sfx.good(G.done); G.done++; pips(G.total);
   const [x,y] = center(b); sparkle(x, y); nameTag(FIG[G.answer].nome); say(FIG[G.answer].nome + '!', false);
-  await wait(1300); if(!G) return; G.round++; G.busy = false;
+  await wait(1300); if(G !== me) return; G.round++; G.busy = false;
   if(G.round >= G.total){ finish(); return; }
   nextFind();
 }
